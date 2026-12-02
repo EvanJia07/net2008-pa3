@@ -1,0 +1,7 @@
+---
+# Location of the generated report files
+summary_file: /out/summary.json
+
+# Nginx website settings
+nginx_document_root: /var/www/html
+nginx_config_file: /etc/nginx/sites-available/default
