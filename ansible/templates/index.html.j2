@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>NET2008 PA3 Report</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 40px;
+            background-color: #f4f4f4;
+        }
+
+        .container {
+            max-width: 700px;
+            margin: auto;
+            padding: 25px;
+            background: white;
+            border-radius: 10px;
+        }
+
+        h1 {
+            color: #333;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>NET2008 PA3 - Log Report</h1>
+
+        <p><strong>Student:</strong> {{ student_id_last4 }}</p>
+
+        <h2>Access Log Summary</h2>
+
+        <p>
+            <strong>Total Requests:</strong>
+            {{ summary_data.total_requests }}
+        </p>
+    </div>
+</body>
+</html>

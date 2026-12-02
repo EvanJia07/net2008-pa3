@@ -1,0 +1,21 @@
+server {
+    listen 80 default_server;
+    listen [::]:80 default_server;
+
+    root {{ nginx_document_root }};
+    index index.html;
+
+    server_name _;
+
+    location = /summary.json {
+        alias /out/summary.json;
+    }
+
+    location = /summary.xml {
+        alias /out/summary.xml;
+    }
+
+    location / {
+        try_files $uri $uri/ =404;
+    }
+}

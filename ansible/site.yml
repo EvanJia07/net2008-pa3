@@ -1,0 +1,64 @@
+---
+# First play: Install Python because Debian slim does not include it
+- name: Bootstrap Python
+  hosts: report
+  gather_facts: false
+
+  tasks:
+    - name: Install Python 3 if it is missing
+      raw: |
+        if ! command -v python3 >/dev/null 2>&1; then
+          apt-get update && apt-get install -y python3 && echo PYTHON_INSTALLED
+        else
+          echo PYTHON_PRESENT
+        fi
+      register: python_bootstrap
+      changed_when: "'PYTHON_INSTALLED' in python_bootstrap.stdout"
+
+# Second play: Configure the report website
+- name: Configure report server
+  hosts: report
+  gather_facts: true
+
+  tasks:
+    - name: Install Nginx
+      ansible.builtin.apt:
+        name: nginx
+        state: present
+        update_cache: true
+        cache_valid_time: 3600
+
+    - name: Read the JSON summary report
+      ansible.builtin.slurp:
+        src: "{{ summary_file }}"
+      register: summary_raw
+
+    - name: Convert JSON report into usable data
+      ansible.builtin.set_fact:
+        summary_data: "{{ summary_raw.content | b64decode | from_json }}"
+
+    - name: Configure Nginx
+      ansible.builtin.template:
+        src: nginx.conf.j2
+        dest: "{{ nginx_config_file }}"
+        mode: "0644"
+      notify: Reload Nginx
+
+    - name: Create report webpage
+      ansible.builtin.template:
+        src: index.html.j2
+        dest: "{{ nginx_document_root }}/index.html"
+        mode: "0644"
+      notify: Reload Nginx
+
+    - name: Make sure Nginx is running
+      ansible.builtin.service:
+        name: nginx
+        state: started
+        enabled: true
+
+  handlers:
+    - name: Reload Nginx
+      ansible.builtin.service:
+        name: nginx
+        state: reloaded
